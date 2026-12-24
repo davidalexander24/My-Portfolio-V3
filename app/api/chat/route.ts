@@ -1,17 +1,13 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
-import { NextResponse } from 'next/server';
-import { systemInstruction } from '../../data/assistant';
-
-const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
+import { GoogleGenerativeAI } from "@google/generative-ai";
+import { NextResponse } from "next/server";
+import { systemInstruction } from "../../data/assistant";
+import { MAX_MESSAGE_LENGTH } from "../../data/chatLimits";
+import { isRateLimited } from "./rateLimit";
+import { isOurs, readChatRequest, signExchange } from "./request";
 
 // Allow up to 60s. The default 10s limit was killing the
 // Gemini call mid-flight and surfacing as a 504 / "Server is busy" in prod.
 export const maxDuration = 60;
-
-// Basic in-memory rate limiting (per warm server instance).
-const RATE_LIMIT = 8;
-const WINDOW_MS = 60_000;
-const ipHits = new Map<string, number[]>();
 
 function getClientIp(req: Request): string {
   const forwardedFor = req.headers.get("x-forwarded-for");
@@ -19,59 +15,63 @@ function getClientIp(req: Request): string {
   return req.headers.get("x-real-ip") ?? "unknown";
 }
 
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recentHits = (ipHits.get(ip) ?? []).filter(t => now - t < WINDOW_MS);
-
-  if (recentHits.length >= RATE_LIMIT) {
-    ipHits.set(ip, recentHits);
-    return true;
-  }
-
-  recentHits.push(now);
-  ipHits.set(ip, recentHits);
-  return false;
+function errorResponse(error: string, status: number, headers?: HeadersInit) {
+  return NextResponse.json({ error }, { status, headers });
 }
 
 export async function POST(req: Request) {
+  // Browsers only let another website send JSON here if we allow it, and we don't.
+  if (!req.headers.get("content-type")?.startsWith("application/json")) {
+    return errorResponse("Please send the question as JSON.", 415);
+  }
+
+  const chat = await readChatRequest(req);
+  if (!chat) {
+    return errorResponse(`Please send a question of at most ${MAX_MESSAGE_LENGTH} characters.`, 400);
+  }
+
+  if (isRateLimited(getClientIp(req))) {
+    return errorResponse(
+      "That's a lot of questions at once. Please wait a minute and try again.",
+      429,
+      { "Retry-After": "60" }
+    );
+  }
+
   try {
-    const ip = getClientIp(req);
-    if (isRateLimited(ip)) {
-      return NextResponse.json(
-        { error: "You're sending messages too quickly. Please wait a moment and try again." },
-        { status: 429, headers: { "Retry-After": "60" } }
-      );
-    }
-
-    const { message } = await req.json();
-
-    // Configure model
-    const model = genAI.getGenerativeModel({
+    const apiKey = process.env.GEMINI_API_KEY!;
+    const model = new GoogleGenerativeAI(apiKey).getGenerativeModel({
       model: "gemini-3.5-flash",
       systemInstruction,
+      // Thinking counts too, so this leaves room for it above a short answer.
+      generationConfig: { maxOutputTokens: 8192 },
     });
 
-    const result = await model.generateContent(message);
-    const responseText = result.response.text();
+    // Only text goes in, and only answers that this server gave.
+    const { message, history } = chat;
+    const contents = history
+      .filter((exchange) => isOurs(exchange, apiKey))
+      .flatMap(({ question, answer }) => [
+        { role: "user", parts: [{ text: question }] },
+        { role: "model", parts: [{ text: answer }] },
+      ]);
+    contents.push({ role: "user", parts: [{ text: message }] });
 
-    return NextResponse.json({ text: responseText });
-    
+    const result = await model.generateContent({ contents });
+    const text = result.response.text();
+    if (!text.trim()) throw new Error("Gemini returned an empty answer");
+
+    return NextResponse.json({ text, signature: signExchange(message, text, apiKey) });
   } catch (error: unknown) {
     console.error("Gemini API Error:", error);
 
     const apiError = error as { status?: number; message?: string };
-    const errorMessage = apiError?.message ?? "";
     const isBusy =
       apiError?.status === 503 ||
-      /service unavailable|high demand|503/i.test(errorMessage);
+      /service unavailable|high demand|503/i.test(apiError?.message ?? "");
 
-    return NextResponse.json(
-      {
-        error: isBusy
-          ? "Server is busy right now, please try again in a few moments."
-          : "Unable to process your request right now. Please try again."
-      },
-      { status: isBusy ? 503 : 500 }
-    );
+    return isBusy
+      ? errorResponse("Server is busy right now, please try again in a few moments.", 503)
+      : errorResponse("Unable to process your request right now. Please try again.", 500);
   }
 }
