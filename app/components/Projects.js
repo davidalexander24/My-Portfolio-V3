@@ -11,6 +11,7 @@ import { BiLogoTypescript } from "react-icons/bi";
 import { SiGo, SiPostgresql, SiCloudinary, SiMongodb, SiExpress, SiRedis, SiSpringboot, SiDocker, SiTailscale, SiSupabase, SiCloudflare, SiPython, SiFastapi, SiScikitlearn } from "react-icons/si";
 import { SiNestjs } from "react-icons/si";
 import { SiPrisma } from "react-icons/si";
+import { projects } from '../data/profile';
 
 function Projects() {
     const [isHovered, setIsHovered] = useState(false);
@@ -36,7 +37,7 @@ function Projects() {
                 A showcase of my work.
             </h1>
 
-            <a href='https://github.com/davidalexander24/go-listings-api'>
+            <a href={projects.goListings.href}>
                 <div
                     className="gradient-border relative group"
                     onMouseMove={handleMouseMove}
@@ -66,7 +67,7 @@ function Projects() {
 
                             <div className="flex items-center gap-3 justify-between sm:flex-row sm:items-start">
                                 <h1 className='inter-bold text-xl md:text-3xl'>
-                                    Go Listings API
+                                    {projects.goListings.name}
                                 </h1>
                                 <span className="inline-flex items-center gap-2 grays py-1.5 px-3 md:py-2.5 md:px-4 rounded-md text-sm md:text-base inter transition-all duration-200 group-hover:translate-x-1 shrink-0">
                                     View on GitHub
@@ -74,7 +75,7 @@ function Projects() {
                                 </span>
                             </div>
                             <p className='mt-1 inter grays2 text-xs md:text-base'>
-                                A marketplace REST API written in Go on the standard library alone. Load-tested from 702 to 4,054 requests per second by capturing a baseline first, then finding and removing an N+1 hidden behind a goroutine pool.
+                                {projects.goListings.summary}
                             </p>
 
                             <div className="flex flex-row flex-wrap gap-1.5 md:gap-3 pt-4 text-xl md:text-3xl">
@@ -111,7 +112,7 @@ function Projects() {
                 </div>
             </a>
 
-            <a href='https://claripetcare.com'>
+            <a href={projects.claripet.href}>
                 <div
                     className="gradient-border relative group mt-10"
                     onMouseMove={handleMouseMove}
@@ -141,7 +142,7 @@ function Projects() {
 
                             <div className="flex items-center gap-3 justify-between sm:flex-row sm:items-start">
                                 <h1 className='inter-bold text-xl md:text-3xl'>
-                                    ClariPet
+                                    {projects.claripet.name}
                                 </h1>
                                 <span className="inline-flex items-center gap-2 grays py-1.5 px-3 md:py-2.5 md:px-4 rounded-md text-sm md:text-base inter transition-all duration-200 group-hover:translate-x-1 shrink-0">
                                     Visit Website
@@ -149,7 +150,7 @@ function Projects() {
                                 </span>
                             </div>
                             <p className='mt-1 inter grays2 text-xs md:text-base'>
-                                A paid, contracted e-commerce build for an Indonesian pet-care brand, live in production. Server-authoritative Midtrans payments, atomic order creation under row locks to prevent oversell, and live courier rates across 41 API endpoints.
+                                {projects.claripet.summary}
                             </p>
 
                             <div className="flex flex-row flex-wrap gap-1.5 md:gap-3 pt-4 text-xl md:text-3xl">
@@ -193,7 +194,7 @@ function Projects() {
                 </div>
             </a>
 
-            <a href='https://primecapitaledger.site'>
+            <a href={projects.primeCapitalLedger.href}>
                 <div
                     className="gradient-border relative group mt-10"
                     onMouseMove={handleMouseMove}
@@ -223,7 +224,7 @@ function Projects() {
 
                             <div className="flex items-center gap-3 justify-between sm:flex-row sm:items-start">
                                 <h1 className='inter-bold text-xl md:text-3xl'>
-                                    Prime Capital Ledger
+                                    {projects.primeCapitalLedger.name}
                                 </h1>
                                 <span className="inline-flex items-center gap-2 grays py-1.5 px-3 md:py-2.5 md:px-4 rounded-md text-sm md:text-base inter transition-all duration-200 group-hover:translate-x-1 shrink-0">
                                     Visit Website
@@ -231,7 +232,7 @@ function Projects() {
                                 </span>
                             </div>
                             <p className='mt-1 inter grays2 text-xs md:text-base'>
-                                A full-stack portfolio management and financial analytics platform for tracking holdings, ingesting broker statements, and monitoring performance across global equity markets.
+                                {projects.primeCapitalLedger.summary}
                             </p>
 
                             <div className="flex flex-row flex-wrap gap-1.5 md:gap-3 pt-4 text-xl md:text-3xl">
@@ -275,7 +276,7 @@ function Projects() {
                 </div>
             </a>
 
-            <a href='https://ai-workflow-automation-tool-production.vercel.app/workflows'>
+            <a href={projects.aiWorkflow.href}>
                 <div
                     className="gradient-border relative group mt-10"
                     onMouseMove={handleMouseMove}
@@ -305,7 +306,7 @@ function Projects() {
 
                             <div className="flex items-center gap-3 justify-between sm:flex-row sm:items-start">
                                 <h1 className='inter-bold text-xl md:text-3xl'>
-                                    AI Workflow Automation Tool
+                                    {projects.aiWorkflow.name}
                                 </h1>
                                 <span className="inline-flex items-center gap-2 grays py-1.5 px-3 md:py-2.5 md:px-4rounded-md text-sm md:text-base inter transition-all duration-200 group-hover:translate-x-1 shrink-0">
                                     Visit Website
@@ -313,7 +314,7 @@ function Projects() {
                                 </span>
                             </div>
                             <p className='mt-1 inter grays2 text-xs md:text-base'>
-                                A full-stack tool built to help users define, manage, and execute reusable AI-driven workflow templates in a dashboard.
+                                {projects.aiWorkflow.summary}
                             </p>
 
                             <div className="flex flex-row flex-wrap gap-1.5 md:gap-3 pt-4 text-xl md:text-3xl">
@@ -357,7 +358,7 @@ function Projects() {
                 </div>
             </a>
 
-            <a href='https://github.com/davidalexander24/rimula-agents'>
+            <a href={projects.rimulaAgents.href}>
                 <div
                     className="gradient-border relative group mt-10"
                     onMouseMove={handleMouseMove}
@@ -387,7 +388,7 @@ function Projects() {
 
                             <div className="flex items-center gap-3 justify-between sm:flex-row sm:items-start">
                                 <h1 className='inter-bold text-xl md:text-3xl'>
-                                    Rimula Agents
+                                    {projects.rimulaAgents.name}
                                 </h1>
                                 <span className="inline-flex items-center gap-2 grays py-1.5 px-3 md:py-2.5 md:px-4 rounded-md text-sm md:text-base inter transition-all duration-200 group-hover:translate-x-1 shrink-0">
                                     View on GitHub
@@ -395,7 +396,7 @@ function Projects() {
                                 </span>
                             </div>
                             <p className='mt-1 inter grays2 text-xs md:text-base'>
-                                An AI co-pilot for skincare formulation R&D, built in 24 hours by a team of four and picked in the top 10 of 30 finalists at UI Hackathon Incubate 2026. On real lab data it reached a formula meeting every spec in a median of 2.5 batches, versus 6 for random. I built the FastAPI backend and a local Qwen3 orchestrator whose numbers are checked against tool outputs.
+                                {projects.rimulaAgents.summary}
                             </p>
 
                             <div className="flex flex-row flex-wrap gap-1.5 md:gap-3 pt-4 text-xl md:text-3xl">
@@ -439,7 +440,7 @@ function Projects() {
                 </div>
             </a>
 
-            <a href='https://www.kersosftui.com/'>
+            <a href={projects.charityRun.href}>
                 <div
                     className="gradient-border relative group mt-10"
                     onMouseMove={handleMouseMove}
@@ -470,7 +471,7 @@ function Projects() {
 
                             <div className="flex items-center gap-3 justify-between sm:flex-row sm:items-start">
                                 <h1 className='inter-bold text-xl md:text-3xl'>
-                                    Teknik Charity Run
+                                    {projects.charityRun.name}
                                 </h1>
                                 <span className="inline-flex items-center gap-2 grays py-1.5 px-3 md:py-2.5 md:px-4 rounded-md text-sm md:text-base inter transition-all duration-200 group-hover:translate-x-1 shrink-0">
                                     Visit Website
@@ -478,7 +479,7 @@ function Projects() {
                                 </span>
                             </div>
                             <p className='mt-1 inter grays2 text-xs md:text-base'>
-                                Full-stack registration and digital-payment platform for a UI-hosted charity race, serving 1,000+ registered users. Built as Software Developer at Exercise FTUI.
+                                {projects.charityRun.summary}
                             </p>
 
 
@@ -518,7 +519,7 @@ function Projects() {
             </a>
 
 
-            <a href='https://www.exertionftui.com/'>
+            <a href={projects.exertion2025.href}>
                 <div
                     className="gradient-border relative mt-10 group"
                     onMouseMove={handleMouseMove}
@@ -548,7 +549,7 @@ function Projects() {
 
                             <div className="flex items-center gap-3 justify-between sm:flex-row sm:items-start">
                                 <h1 className='inter-bold text-xl md:text-3xl'>
-                                    EXERTION 2025
+                                    {projects.exertion2025.name}
                                 </h1>
                                 <span className="inline-flex items-center gap-2 grays py-1.5 px-3 md:py-2.5 md:px-4 rounded-md text-sm md:text-base inter transition-all duration-200 group-hover:translate-x-1 shrink-0">
                                     Visit Website
@@ -556,7 +557,7 @@ function Projects() {
                                 </span>
                             </div>
                             <p className='mt-1 inter grays2 text-xs md:text-base'>
-                                End-to-end competition registration platform with payment gateway and secure media pipeline, serving 500+ users with 100+ successful payments. Built as Software Developer at Exercise FTUI.
+                                {projects.exertion2025.summary}
                             </p>
 
                             <div className="flex flex-row flex-wrap gap-1.5 md:gap-3 pt-4 text-xl md:text-3xl">
@@ -594,7 +595,7 @@ function Projects() {
                 </div>
             </a>
 
-            <a href='https://micro-do.vercel.app/'>
+            <a href={projects.microDo.href}>
                 <div
                     className="gradient-border relative group mt-10"
                     onMouseMove={handleMouseMove}
@@ -625,7 +626,7 @@ function Projects() {
 
                             <div className="flex items-center gap-3 justify-between sm:flex-row sm:items-start">
                                 <h1 className='inter-bold text-xl md:text-3xl'>
-                                    MicroDo
+                                    {projects.microDo.name}
                                 </h1>
                                 <span className="inline-flex items-center gap-2 grays py-1.5 px-3 md:py-2.5 md:px-4 rounded-md text-sm md:text-base inter transition-all duration-200 group-hover:translate-x-1 shrink-0">
                                     Visit Website
@@ -633,7 +634,7 @@ function Projects() {
                                 </span>
                             </div>
                             <p className='mt-1 inter grays2 text-xs md:text-base'>
-                                An AI-powered web app that breaks down large, complex goals into highly actionable micro-steps.
+                                {projects.microDo.summary}
                             </p>
 
                             <div className="flex flex-row flex-wrap gap-1.5 md:gap-3 pt-4 text-xl md:text-3xl">
@@ -677,7 +678,7 @@ function Projects() {
                 </div>
             </a>
 
-            <a href='https://davidalexanderr.itch.io/astrodrill'>
+            <a href={projects.astroDrill.href}>
                 <div
                     className="gradient-border relative group mt-10"
                     onMouseMove={handleMouseMove}
@@ -707,7 +708,7 @@ function Projects() {
 
                             <div className="flex items-center gap-3 justify-between sm:flex-row sm:items-start">
                                 <h1 className='inter-bold text-xl md:text-3xl'>
-                                    Astrodrill
+                                    {projects.astroDrill.name}
                                 </h1>
                                 <span className="inline-flex items-center gap-2 grays py-1.5 px-3 md:py-2.5 md:px-4 rounded-md text-sm md:text-base inter transition-all duration-200 group-hover:translate-x-1 shrink-0">
                                     Play Game
@@ -715,7 +716,7 @@ function Projects() {
                                 </span>
                             </div>
                             <p className='mt-1 inter grays2 text-xs md:text-base'>
-                                A 2D sandbox factory-automation and mining game, built from scratch in Java with LibGDX on a Spring Boot backend.
+                                {projects.astroDrill.summary}
                             </p>
 
                             <div className="flex flex-row flex-wrap gap-1.5 md:gap-3 pt-4 text-xl md:text-3xl">

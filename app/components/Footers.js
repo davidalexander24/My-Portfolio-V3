@@ -1,5 +1,6 @@
 import React from 'react';
 import { IoMailOutline } from 'react-icons/io5';
+import { contactEmail } from '../data/profile';
 
 function Footers() {
   return (
@@ -14,7 +15,7 @@ function Footers() {
         <div className="flex items-center gap-1 break-all sm:break-normal">
           <p className='text-sm sm:text-base'><IoMailOutline /></p>
           <p>
-            davidalexander2411@gmail.com
+            {contactEmail}
           </p>
         </div>
       </div>

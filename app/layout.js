@@ -1,21 +1,19 @@
 // app/layout.js
 import { Inter } from 'next/font/google'
 import './globals.css' // Import Tailwind CSS
+import { siteDescription } from './data/profile'
 
 const inter = Inter({ 
   subsets: ['latin'],
   weight: ['500', '600', '900'] 
 })
 
-const description =
-  "Fullstack engineer building commerce and payment systems that real people use. Computer Engineering at Universitas Indonesia.";
-
 export const metadata = {
   title: "David Alexander",
-  description,
+  description: siteDescription,
   openGraph: {
     title: "David Alexander",
-    description,
+    description: siteDescription,
     url: "https://dapid.vercel.app",
     siteName: "David Alexander",
     type: "website",
