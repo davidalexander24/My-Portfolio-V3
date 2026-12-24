@@ -2,7 +2,9 @@
 
 Live at [dapid.vercel.app](https://dapid.vercel.app).
 
-Built with Next.js 15, React 19, Tailwind CSS and Framer Motion. It includes an AI assistant that answers questions about my projects and experience: a Next.js route handler calls Gemini with a fixed profile as its only source of truth, behind per-IP rate limiting.
+Built with Next.js 15, React 19, Tailwind CSS and Framer Motion. It includes an AI assistant that answers questions about my projects and experience: a Next.js route handler sends the question to Gemini with a fixed profile. The page and the assistant read their facts from the same file, `app/data/profile.ts`.
+
+The route accepts one question as plain text, up to 500 characters, and at most four earlier answers. Each answer is signed by the server, so a visitor can't make up an earlier one. A small in-memory limit slows down repeated requests; it counts per server instance.
 
 ## Run locally
 
@@ -12,3 +14,12 @@ npm run dev
 ```
 
 The assistant needs a `GEMINI_API_KEY` environment variable.
+
+## Checks
+
+```bash
+npm test
+npm run check:facts -- path/to/pairs.json
+```
+
+The tests call the chat route with a fake Gemini and look at what would be sent. The fact check looks for a supporting line for every number and date on the site. The list of sources is not in this repository.
