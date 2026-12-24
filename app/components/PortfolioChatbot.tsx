@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { MAX_ANSWER_LENGTH, MAX_EXCHANGES, MAX_MESSAGE_LENGTH } from '../data/chatLimits';
 import {
   IoBriefcaseOutline,
   IoRocketOutline,
@@ -55,7 +56,13 @@ export default function PortfolioChatbot() {
 
   const sendMessage = async (text) => {
     if (!text.trim()) return;
-    
+
+    // The last few answers go along, so the assistant can follow up on them.
+    const history = messages
+      .flatMap((msg) => msg.exchange ?? [])
+      .filter((exchange) => exchange.answer.length <= MAX_ANSWER_LENGTH)
+      .slice(-MAX_EXCHANGES);
+
     setMessages(prev => [...prev, { role: 'user', text }]);
     setInputValue(''); 
     setLoading(true);
@@ -64,7 +71,7 @@ export default function PortfolioChatbot() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text })
+        body: JSON.stringify({ message: text, history })
       });
 
       const data = await res.json().catch(() => ({}));
@@ -75,7 +82,11 @@ export default function PortfolioChatbot() {
         );
       }
 
-      setMessages(prev => [...prev, { role: 'bot', text: data.text }]);
+      setMessages(prev => [...prev, {
+        role: 'bot',
+        text: data.text,
+        exchange: { question: text, answer: data.text, signature: data.signature },
+      }]);
     } catch (error) {
       const fallbackMessage = "Server is busy right now, please try again in a few moments.";
       const userFacingMessage =
@@ -216,6 +227,7 @@ export default function PortfolioChatbot() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask a question..."
+              maxLength={MAX_MESSAGE_LENGTH}
               className="flex-1 grays border border-gray-700/50 rounded-full px-4 py-2.5 text-sm sm:text-base text-gray-100 placeholder:text-gray-400 focus:outline-none focus:border-[#858585] focus:ring-2 focus:ring-[#858585]/20 transition-colors"
               disabled={loading}
             />
