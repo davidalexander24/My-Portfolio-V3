@@ -6,6 +6,8 @@ Built with Next.js 15, React 19, Tailwind CSS and Framer Motion. It includes an 
 
 The route accepts one question as plain text, up to 500 characters, and at most four earlier answers. Each answer is signed by the server, so a visitor can't make up an earlier one. A small in-memory limit slows down repeated requests; it counts per server instance.
 
+If the first Gemini model is busy, over its limit or silent for 8 seconds, a second one gets 6 seconds. If that fails too, the visitor is asked to try later or email me.
+
 ## Run locally
 
 ```bash

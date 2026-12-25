@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
-import { beforeEach, test } from "node:test";
-import { POST } from "../app/api/chat/route";
+import { beforeEach, mock, test } from "node:test";
+import { maxDuration, POST } from "../app/api/chat/route";
 
 process.env.GEMINI_API_KEY = "test-key";
 
 // Every request to Gemini ends up here instead of on the network.
 type ModelCall = { url: string; body: any };
 let calls: ModelCall[] = [];
-let reply: () => Response;
+let reply: (url: string, signal: AbortSignal) => Response | Promise<Response>;
 const answerWith = (text: string) => () =>
   Response.json({ candidates: [{ content: { role: "model", parts: [{ text }] } }] });
 
 globalThis.fetch = async (url, init) => {
   calls.push({ url: String(url), body: JSON.parse(String(init?.body)) });
-  return reply();
+  return reply(String(url), init!.signal!);
 };
 console.error = () => {};
 
@@ -21,6 +21,8 @@ console.error = () => {};
 const realNow = Date.now;
 let minutes = 0;
 beforeEach(() => {
+  mock.timers.reset();
+  mock.timers.enable({ apis: ["setTimeout"] });
   minutes += 2;
   Date.now = () => realNow() + minutes * 60_000;
   calls = [];
@@ -68,7 +70,8 @@ test("an ordinary question is answered with the site's own instructions", async 
   assert.equal(response.status, 200);
   assert.equal((await response.json()).text, "An answer.");
   assert.equal(calls.length, 1);
-  assert.match(calls[0].url, /models\/gemini-3\.5-flash:generateContent/);
+  assert.match(calls[0].url, /models\/gemini-3\.6-flash:generateContent/);
+  assert.equal(calls[0].body.generationConfig.thinkingConfig.thinkingLevel, "LOW");
   assert.match(calls[0].body.systemInstruction.parts[0].text, /David Alexander/);
 });
 
@@ -208,16 +211,106 @@ test("one visitor gets 8 answers a minute, and all visitors together 30", async 
   assert.deepEqual(await statuses(1, "one"), [200]);
 });
 
-test("errors from Gemini reach the visitor without details", async () => {
-  reply = () => Response.json({ error: { message: "key test-key is over quota" } }, { status: 429 });
-  let response = await send({ message: "Hi" });
-  assert.equal(response.status, 500);
-  assert.doesNotMatch(JSON.stringify(await response.json()), /test-key|quota/);
+const FIRST = "gemini-3.6-flash";
+const SECOND = "gemini-3.5-flash-lite";
+const modelsCalled = () => calls.map(({ url }) => url.match(/models\/([^:]+):/)![1]);
 
-  reply = () => Response.json({ error: { message: "overloaded" } }, { status: 503 });
-  assert.equal((await send({ message: "Hi" })).status, 503);
+const failWith = (status: number) => () =>
+  Response.json({ error: { message: "key test-key is over quota" } }, { status });
+const blocked = () => Response.json({ promptFeedback: { blockReason: "SAFETY" } });
+const neverAnswer = (_url: string, signal: AbortSignal) =>
+  new Promise<Response>((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+// Headers arrive, the answer itself doesn't.
+const stopHalfway = (_url: string, signal: AbortSignal) =>
+  new Response(new ReadableStream({
+    start: (stream) => signal.addEventListener("abort", () => stream.error(signal.reason)),
+  }));
+const notFound = () => new Response("<html>", { status: 404 });
+const offline = () => Promise.reject(new TypeError("fetch failed"));
 
-  reply = answerWith("");
-  response = await send({ message: "Hi" });
-  assert.equal(response.status, 500);
+const replyWith = (first: typeof reply, second: typeof reply) => {
+  reply = (url, signal) => (url.includes(`${FIRST}:`) ? first : second)(url, signal);
+};
+// Lets everything run that isn't waiting for a timer.
+const settle = async () => {
+  for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
+};
+
+async function assertUnavailable(response: Response) {
+  assert.equal(response.status, 503);
+  const body = await response.json();
+  assert.deepEqual(Object.keys(body), ["error"]);
+  assert.match(body.error, /can't answer right now.*davidalexander2411@gmail\.com/);
+}
+
+const quickFailures = {
+  "busy (503)": failWith(503),
+  "over its limit (429)": failWith(429),
+  "broken (500)": failWith(500),
+  "gone (404)": notFound,
+  "unreachable": offline,
+  "empty": answerWith(" "),
+};
+for (const [name, failure] of Object.entries(quickFailures)) {
+  test(`first model ${name}: the second one gets the same request and answers`, async () => {
+    replyWith(failure, answerWith("From the second."));
+    const response = await send({ message: "Hi" });
+    assert.equal(response.status, 200);
+    const { text, signature } = await response.json();
+    assert.equal(text, "From the second.");
+    assert.deepEqual(modelsCalled(), [FIRST, SECOND]);
+    assert.deepEqual(calls[1].body, calls[0].body);
+
+    // The answer counts as ours in the next question.
+    await send({ message: "Sure?", history: [{ question: "Hi", answer: text, signature }] });
+    assert.deepEqual(calls.at(-1)!.body.contents, [question("Hi"), answer(text), question("Sure?")]);
+  });
+}
+
+for (const [name, slow] of Object.entries({ "never answers": neverAnswer, "stops halfway": stopHalfway })) {
+  test(`first model ${name}: the second one takes over after 8 seconds`, async () => {
+    replyWith(slow, answerWith("From the second."));
+    const response = send({ message: "Hi" });
+    await settle();
+    mock.timers.tick(7_999);
+    await settle();
+    assert.deepEqual(modelsCalled(), [FIRST]);
+    mock.timers.tick(1);
+    assert.equal((await (await response).json()).text, "From the second.");
+    assert.deepEqual(modelsCalled(), [FIRST, SECOND]);
+  });
+}
+
+test("both models too slow: the visitor gets David's email after 14 seconds", async () => {
+  reply = neverAnswer;
+  let done = false;
+  const response = send({ message: "Hi" }).finally(() => (done = true));
+  await settle();
+  mock.timers.tick(8_000);
+  await settle();
+  mock.timers.tick(5_999);
+  await settle();
+  assert.equal(done, false);
+  mock.timers.tick(1);
+  await assertUnavailable(await response);
+  assert.deepEqual(modelsCalled(), [FIRST, SECOND]);
+  assert.ok(maxDuration > 14);
+});
+
+test("both models failing: one attempt each, then David's email without details", async () => {
+  for (const failure of Object.values(quickFailures)) {
+    calls = [];
+    reply = failure;
+    await assertUnavailable(await send({ message: "Hi" }));
+    assert.deepEqual(modelsCalled(), [FIRST, SECOND]);
+  }
+});
+
+test("a refused key or a blocked question is not tried on the second model", async () => {
+  for (const failure of [failWith(400), failWith(401), failWith(403), blocked]) {
+    calls = [];
+    replyWith(failure, answerWith("From the second."));
+    await assertUnavailable(await send({ message: "Hi" }));
+    assert.deepEqual(modelsCalled(), [FIRST]);
+  }
 });

@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { MAX_ANSWER_LENGTH, MAX_EXCHANGES, MAX_MESSAGE_LENGTH } from '../data/chatLimits';
+import { MAX_ANSWER_LENGTH, MAX_EXCHANGES, MAX_MESSAGE_LENGTH, UNAVAILABLE_MESSAGE } from '../data/chatLimits';
 import {
   IoBriefcaseOutline,
   IoRocketOutline,
@@ -71,30 +71,23 @@ export default function PortfolioChatbot() {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, history })
+        body: JSON.stringify({ message: text, history }),
+        // The server answers or gives up before this; it's for a lost connection.
+        signal: AbortSignal.timeout(20_000),
       });
 
-      const data = await res.json().catch(() => ({}));
+      const data = await res.json();
 
-      if (!res.ok) {
-        throw new Error(
-          data?.error || "Server is busy right now, please try again in a few moments."
-        );
-      }
-
-      setMessages(prev => [...prev, {
-        role: 'bot',
-        text: data.text,
-        exchange: { question: text, answer: data.text, signature: data.signature },
-      }]);
-    } catch (error) {
-      const fallbackMessage = "Server is busy right now, please try again in a few moments.";
-      const userFacingMessage =
-        error instanceof Error && error.message.trim()
-          ? error.message
-          : fallbackMessage;
-
-      setMessages(prev => [...prev, { role: 'bot', text: userFacingMessage }]);
+      setMessages(prev => [...prev, res.ok
+        ? {
+            role: 'bot',
+            text: data.text,
+            exchange: { question: text, answer: data.text, signature: data.signature },
+          }
+        : { role: 'bot', text: data.error || UNAVAILABLE_MESSAGE }]);
+    } catch {
+      // No connection, no answer in time, or a reply that isn't ours.
+      setMessages(prev => [...prev, { role: 'bot', text: UNAVAILABLE_MESSAGE }]);
     }
     
     setLoading(false);
