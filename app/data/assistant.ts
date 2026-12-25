@@ -38,7 +38,7 @@ const projectDetails: Record<ProjectKey, string> = {
   microDo:
     "A solo project. A step breaks into 3 to 5 smaller ones, up to two levels deep. The MCP server has 5 tools, so agents such as Claude Code can manage the goals. AI use is rate limited, and the API tests run in GitHub Actions. Built with Node.js, Express, React and MongoDB Atlas.",
   astroDrill:
-    "A solo project. The browser build uses WebGL, and the backend keeps cloud saves and a leaderboard in PostgreSQL, with 13 JUnit tests. The code uses six classic design patterns: Singleton, State, Object Pool, Observer, Factory Method and Strategy. Code: github.com/davidalexander24/AstroDrill.",
+    "A solo project. The browser build uses WebGL, and the backend keeps cloud saves and a leaderboard in PostgreSQL, with 13 JUnit tests. The code uses five classic design patterns (Singleton, State, Object Pool, Observer and Strategy) and a simple factory. Code: github.com/davidalexander24/AstroDrill.",
 };
 
 const roles = experience
