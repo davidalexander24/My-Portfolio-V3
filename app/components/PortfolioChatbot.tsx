@@ -224,7 +224,7 @@ export default function PortfolioChatbot() {
               placeholder="Ask a question..."
               aria-label="Your question"
               maxLength={MAX_MESSAGE_LENGTH}
-              className="flex-1 grays border border-gray-700/50 rounded-full px-4 py-2.5 text-sm sm:text-base text-gray-100 placeholder:text-gray-400 focus:outline-none focus:border-[#858585] focus:ring-2 focus:ring-[#858585]/20 transition-colors"
+              className="flex-1 min-w-0 grays border border-gray-700/50 rounded-full px-4 py-2.5 text-sm sm:text-base text-gray-100 placeholder:text-gray-400 focus:outline-none focus:border-[#858585] focus:ring-2 focus:ring-[#858585]/20 transition-colors"
             />
             <button
               type="submit"
