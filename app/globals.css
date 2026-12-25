@@ -119,12 +119,14 @@ html {
   border-color: rgb(133,133,133)
 }
 
+/* Both greys are as close to 133 as 4.5:1 allows: grey text on the lightest
+   spot of the background (34), and white text on grey. */
 .grays2 {
-  color: rgb(133,133,133)
+  color: rgb(138,138,138)
 }
 
 .grays2bg {
-  background-color: rgb(133,133,133)
+  background-color: rgb(118,118,118)
 }
 
 .inter-extrabold {
@@ -183,6 +185,23 @@ html {
   width: calc(50% - 4px);
   transition: translate 0.5s ease-out;
   transition-timing-function: linear(0, 0.104, 0.301, 0.496, 0.656, 0.774, 0.857, 0.912, 0.947, 0.969, 0.982, 0.99, 0.995, 0.997, 0.999, 1);
+}
+
+/* The switch turns these off, and so does the system setting. */
+.motion-off :is(.animate-spin-slow, .animate-breathe-glow, .typing-dot) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-fade-in2,
+  .typing-dot {
+    animation: none;
+  }
+
+  .tab-pill {
+    transition: none;
+  }
 }
 
 .portfolio-scrollbar {

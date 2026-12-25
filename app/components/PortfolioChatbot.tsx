@@ -34,11 +34,12 @@ export default function PortfolioChatbot() {
   // Scrolls the message container only (not the page).
   useEffect(() => {
     const el = scrollRef.current;
-    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: calm ? 'auto' : 'smooth' });
   }, [messages, loading]);
 
   const sendMessage = async (text) => {
-    if (!text.trim()) return;
+    if (loading || !text.trim()) return;
     loadAnswer();
 
     // The last few answers go along, so the assistant can follow up on them.
@@ -77,8 +78,19 @@ export default function PortfolioChatbot() {
     setLoading(false);
   };
 
+  // The starter cards disappear with the first question and Send switches off, and
+  // the focus would be lost with them. It moves to the conversation, not to the
+  // text field, because that opens the keyboard on a phone.
+  const focusConversation = () => scrollRef.current?.focus({ preventScroll: true });
+
+  const askStarter = (prompt) => {
+    focusConversation();
+    sendMessage(prompt);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (document.activeElement instanceof HTMLButtonElement) focusConversation();
     sendMessage(inputValue);
   };
 
@@ -91,14 +103,20 @@ export default function PortfolioChatbot() {
   ];
 
   return (
-    <section className="w-full pt-16 pb-20">
-      <h1 className="text-[27px] md:text-[35px] inter-extrabold ml-2">Ask My AI Assistant</h1>
+    <section aria-labelledby="assistant" className="w-full pt-16 pb-20">
+      <h2 id="assistant" className="text-[27px] md:text-[35px] inter-extrabold ml-2">Ask My AI Assistant</h2>
       <p className="grays2 text-sm md:text-base pb-6 ml-2 inter">
         Ask anything about my projects, experience, and technical background.
       </p>
 
       <div className="w-full grays3bg border grays3border rounded-3xl shadow-[0_12px_32px_rgba(0,0,0,0.28)] p-4 sm:p-5 text-white flex flex-col h-[540px]">
-        <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto mb-4 pr-2 space-y-3 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent portfolio-scrollbar">
+        <div
+          ref={scrollRef}
+          role="log"
+          aria-label="Conversation"
+          tabIndex={0}
+          className="outline-none focus-visible:ring-2 focus-visible:ring-[#858585] rounded-xl flex-1 min-h-0 overflow-y-auto mb-4 pr-2 space-y-3 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-transparent portfolio-scrollbar"
+        >
           {messages.length === 0 && (
             <div className="min-h-full flex flex-col items-center justify-center text-center px-2 animate-fade-in">
               {/* monogram badge: breathing glow + slow light-sweep ring + gradient letter */}
@@ -126,7 +144,7 @@ export default function PortfolioChatbot() {
                 </div>
               </div>
 
-              <h2 className="text-lg sm:text-xl text-white inter-bold">Meet David&apos;s AI Assistant</h2>
+              <h3 className="text-lg sm:text-xl text-white inter-bold">Meet David&apos;s AI Assistant</h3>
               <p className="grays2 text-sm mt-1 mb-5 inter">Pick a question to get started, or ask your own.</p>
 
               {/* clickable starter cards */}
@@ -134,11 +152,11 @@ export default function PortfolioChatbot() {
                 {starters.map((s, i) => (
                   <button
                     key={i}
-                    onClick={() => sendMessage(s.prompt)}
-                    disabled={loading}
-                    className="group flex items-center gap-2.5 text-left grays border grays3border rounded-2xl px-3.5 py-3 transition-all duration-200 hover:bg-gray-800/80 hover:border-gray-500/70 focus:outline-none focus:ring-2 focus:ring-blue-500/40 disabled:opacity-60 disabled:cursor-not-allowed"
+                    type="button"
+                    onClick={() => askStarter(s.prompt)}
+                    className="group flex items-center gap-2.5 text-left grays border grays3border rounded-2xl px-3.5 py-3 transition-all duration-200 hover:bg-gray-800/80 hover:border-gray-500/70 focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
-                    <span className="grays2 shrink-0">{s.icon}</span>
+                    <span aria-hidden="true" className="grays2 shrink-0">{s.icon}</span>
                     <span className="text-sm text-gray-200 inter">{s.label}</span>
                   </button>
                 ))}
@@ -155,6 +173,7 @@ export default function PortfolioChatbot() {
                     : 'grays text-gray-300 border grays3border rounded-2xl rounded-bl-none'
                 }`}
               >
+                <span className="sr-only">{msg.role === 'user' ? 'You: ' : 'Assistant: '}</span>
                 {msg.role === 'bot' ? (
                   <div className="space-y-2">
                     <Answer text={msg.text} />
@@ -185,9 +204,10 @@ export default function PortfolioChatbot() {
             {suggestions.map((suggestion, i) => (
               <button
                 key={i}
+                type="button"
                 onClick={() => sendMessage(suggestion)}
-                disabled={loading}
-                className="whitespace-nowrap text-xs sm:text-sm inter grays border grays3border rounded-full px-3.5 py-2 text-gray-200 transition-all duration-200 hover:bg-gray-800/80 hover:border-gray-500/70 active:bg-gray-800 active:border-gray-400/80 focus:outline-none focus:ring-2 focus:ring-blue-500/40 disabled:opacity-60 disabled:cursor-not-allowed"
+                aria-disabled={loading}
+                className="whitespace-nowrap text-xs sm:text-sm inter grays border grays3border rounded-full px-3.5 py-2 text-gray-200 transition-all duration-200 hover:bg-gray-800/80 hover:border-gray-500/70 active:bg-gray-800 active:border-gray-400/80 focus:outline-none focus:ring-2 focus:ring-blue-500 aria-disabled:opacity-60 aria-disabled:cursor-not-allowed"
               >
                 {suggestion}
               </button>
@@ -202,14 +222,14 @@ export default function PortfolioChatbot() {
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Ask a question..."
+              aria-label="Your question"
               maxLength={MAX_MESSAGE_LENGTH}
               className="flex-1 grays border border-gray-700/50 rounded-full px-4 py-2.5 text-sm sm:text-base text-gray-100 placeholder:text-gray-400 focus:outline-none focus:border-[#858585] focus:ring-2 focus:ring-[#858585]/20 transition-colors"
-              disabled={loading}
             />
             <button
               type="submit"
               disabled={loading || !inputValue.trim()}
-              className="bg-[rgb(23,23,23)] hover:bg-gray-800/80 focus:outline-none focus:ring-2 focus:ring-blue-500/40 active:bg-gray-700 disabled:bg-[rgb(46,46,46)] disabled:text-gray-200 disabled:cursor-not-allowed disabled:opacity-60 text-white px-5 py-2.5 rounded-full text-sm sm:text-base font-semibold transition-all duration-200 shrink-0"
+              className="bg-[rgb(23,23,23)] hover:bg-gray-800/80 focus:outline-none focus:ring-2 focus:ring-blue-500 active:bg-gray-700 disabled:bg-[rgb(46,46,46)] disabled:text-gray-200 disabled:cursor-not-allowed disabled:opacity-60 text-white px-5 py-2.5 rounded-full text-sm sm:text-base font-semibold transition-all duration-200 shrink-0"
             >
               Send
             </button>

@@ -4,7 +4,7 @@ import { contactEmail } from '../data/profile';
 
 function Footers() {
   return (
-    <div className='w-full flex justify-center'>
+    <footer className='w-full flex justify-center'>
       <div className="w-full max-w-[800px] grays3bg py-4 sm:py-6 px-4 sm:px-8 inter flex flex-col sm:flex-row sm:justify-between gap-3 sm:gap-0 items-start sm:items-center grays2 text-[11px] sm:text-xs">
         <div>
           <p>
@@ -13,13 +13,13 @@ function Footers() {
 
         </div>
         <div className="flex items-center gap-1 break-all sm:break-normal">
-          <p className='text-sm sm:text-base'><IoMailOutline /></p>
-          <p>
+          <p className='text-sm sm:text-base'><IoMailOutline aria-hidden="true" /></p>
+          <a href={`mailto:${contactEmail}`}>
             {contactEmail}
-          </p>
+          </a>
         </div>
       </div>
-    </div>
+    </footer>
   );
 }
 

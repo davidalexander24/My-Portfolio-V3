@@ -3,6 +3,7 @@ import { RiSupabaseLine } from "react-icons/ri";
 import { TbBrandNextjs, TbSparkles } from "react-icons/tb";
 import { BiLogoTypescript } from "react-icons/bi";
 import { SiGo, SiPostgresql, SiCloudinary, SiMongodb, SiExpress, SiRedis, SiSpringboot, SiDocker, SiTailscale, SiSupabase, SiCloudflare, SiPython, SiFastapi, SiScikitlearn, SiNestjs, SiPrisma } from "react-icons/si";
+import MotionSwitch from './MotionSwitch';
 import ProjectCard from './ProjectCard';
 import { projects } from '../data/profile';
 
@@ -47,17 +48,20 @@ const cards = [
 
 function Projects() {
     return (
-        <div className="pt-12">
-            <h1 className="text-[27px] md:text-[35px] inter-extrabold ml-2">
-                Projects
-            </h1>
-            <h1 className="grays2 text-sm md:text-base pb-6 ml-2">
+        <section aria-labelledby="projects" className="pt-12">
+            <div className="flex items-center">
+                <h2 id="projects" className="text-[27px] md:text-[35px] inter-extrabold ml-2">
+                    Projects
+                </h2>
+                <MotionSwitch />
+            </div>
+            <p className="grays2 text-sm md:text-base pb-6 ml-2">
                 A showcase of my work.
-            </h1>
+            </p>
             <div className="flex flex-col gap-10">
                 {cards.map((card) => <ProjectCard key={card.name} {...card} />)}
             </div>
-        </div>
+        </section>
     );
 }
 

@@ -14,6 +14,7 @@ export default function DecryptedText({ text, splitAt = text.length, splitClassN
   const [shown, setShown] = useState(text);
 
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let revealed = 0;
     const timer = setInterval(() => {
       revealed += 1;
@@ -23,12 +24,14 @@ export default function DecryptedText({ text, splitAt = text.length, splitClassN
     return () => clearInterval(timer);
   }, [text]);
 
-  // A screen reader gets the real text. The moving letters are one piece of text
-  // per colour: with one element per letter, every change counted as a layout shift.
+  // Until the text is there, a screen reader gets the real one. The letters are one
+  // piece of text per colour: with one element for each, every change counted as a
+  // layout shift.
+  const scrambled = shown !== text;
   return (
     <span className="relative inline-block whitespace-nowrap">
-      <span className="sr-only">{text}</span>
-      <span aria-hidden="true">
+      {scrambled && <span className="sr-only">{text}</span>}
+      <span aria-hidden={scrambled}>
         {shown.slice(0, splitAt)}
         {splitAt < text.length && <span className={splitClassName}>{shown.slice(splitAt)}</span>}
       </span>

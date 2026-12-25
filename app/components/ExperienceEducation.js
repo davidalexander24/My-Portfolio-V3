@@ -16,6 +16,7 @@ const ExperienceEducation = () => {
     const show = (section) => {
         if (section === activeSection) return;
         setActiveSection(section);
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         pill.current.animate({ scale: STRETCH.map((x) => `${x} 1`) }, 375);
     };
 
@@ -26,7 +27,7 @@ const ExperienceEducation = () => {
 
     return (
         <>
-            <div className="w-full flex flex-col justify-center items-center gap-4 pt-12 sm:pt-16">
+            <section aria-label="Experience and education" className="w-full flex flex-col justify-center items-center gap-4 pt-12 sm:pt-16">
                 <div className='w-full flex flex-col justify-center items-center gap-4'>
                     <div className="relative w-full h-8 grays2bg text-white flex p-1 rounded-lg">
                         <div
@@ -41,6 +42,8 @@ const ExperienceEducation = () => {
                         {sections.map((section) => (
                             <button
                                 key={section}
+                                type="button"
+                                aria-pressed={section === activeSection}
                                 onClick={() => show(section)}
                                 className="relative z-10 w-1/2 p-1 inter flex items-center justify-center text-xs sm:text-sm transition-transform active:scale-95"
                             >
@@ -48,32 +51,32 @@ const ExperienceEducation = () => {
                             </button>
                         ))}
                     </div>
-                    <div
+                    <ul
                         className="w-full border-[1px] inter grays2border rounded-lg"
                     >{(activeSection === 'Experience' ? experience : education).map((item, index) => (
-                        <div key={index} className="flex items-center p-3 sm:p-4 gap-3">
+                        <li key={index} className="flex items-center p-3 sm:p-4 gap-3">
                             {needsLightBacking.includes(item.institution) ? (
                                 <div className='w-9 h-9 sm:w-10 sm:h-10 rounded-full overflow-hidden bg-white flex items-center justify-center flex-shrink-0'>
-                                    <Image src={item.photo} width={40} height={40} sizes="40px" priority alt="Logo" className='w-full h-full object-contain' />
+                                    <Image src={item.photo} width={40} height={40} sizes="40px" priority alt="" className='w-full h-full object-contain' />
                                 </div>
                             ) : (
-                                <Image src={item.photo} width={40} height={40} sizes="40px" priority alt="Logo" className='w-9 h-9 sm:w-10 sm:h-10' />
+                                <Image src={item.photo} width={40} height={40} sizes="40px" priority alt="" className='w-9 h-9 sm:w-10 sm:h-10' />
                             )}
                             <div>
-                                <h1 className='text-xs grays2'>{item.duration}</h1>
-                                <h1 className='text-sm sm:text-base inter-bold'>{item.institution}</h1>
-                                <h1 className='text-xs sm:text-sm grays2'>{item.title || item.study}</h1>
+                                <p className='text-xs grays2'>{item.duration}</p>
+                                <p className='text-sm sm:text-base inter-bold'>{item.institution}</p>
+                                <p className='text-xs sm:text-sm grays2'>{item.title || item.study}</p>
                             </div>
-                        </div>
+                        </li>
                     ))}
-                    </div>
+                    </ul>
                     <div className="hidden">
                         {education.map((item) => (
                             <Image key={item.photo} src={item.photo} width={40} height={40} sizes="40px" priority alt="" />
                         ))}
                     </div>
                 </div>
-            </div>
+            </section>
         </>
     )
 };

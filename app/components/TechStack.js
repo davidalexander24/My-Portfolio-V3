@@ -10,7 +10,7 @@ import { BiLogoTypescript } from "react-icons/bi";
 function TechStackItem({ icon, name, iconScaleClass = "" }) {
   return (
     <MouseGlow className="text-3xl sm:text-4xl flex items-center gap-2 grays3bg py-1.5 sm:py-2 px-2.5 sm:px-3 lg:px-4 rounded-md relative overflow-hidden group">
-      <span className={`flex items-center ${iconScaleClass}`}>
+      <span aria-hidden="true" className={`flex items-center ${iconScaleClass}`}>
         {icon}
       </span>
       <div className="text-xs sm:text-sm inter z-10 relative">
@@ -23,9 +23,9 @@ function TechStackItem({ icon, name, iconScaleClass = "" }) {
 
 function TechStack() {
   return (
-    <div className="pt-12 sm:pt-16">
-      <h1 className="inter-extrabold text-[27px] md:text-[35px]">Tech Stack</h1>
-      <h1 className="grays2 text-sm md:text-base pb-3 sm:pb-4">Tools, languages and software I use.</h1>
+    <section aria-labelledby="tech-stack" className="pt-12 sm:pt-16">
+      <h2 id="tech-stack" className="inter-extrabold text-[27px] md:text-[35px]">Tech Stack</h2>
+      <p className="grays2 text-sm md:text-base pb-3 sm:pb-4">Tools, languages and software I use.</p>
       <div className="w-full border-[1px] grays2border p-4 sm:p-8 select-none rounded-md">
         <div className="flex flex-col gap-3 sm:gap-5">
           <div className="flex flex-wrap md:flex-nowrap md:justify-between gap-3 sm:gap-5">
@@ -44,7 +44,7 @@ function TechStack() {
           </div>
         </div>
       </div>
-    </div>
+    </section>
   )
 }
 
