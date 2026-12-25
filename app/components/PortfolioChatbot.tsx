@@ -1,7 +1,6 @@
 'use client'
 import { useState, useEffect, useRef } from 'react';
-import ReactMarkdown from 'react-markdown';
-import remarkGfm from 'remark-gfm';
+import dynamic from 'next/dynamic';
 import { MAX_ANSWER_LENGTH, MAX_EXCHANGES, MAX_MESSAGE_LENGTH, UNAVAILABLE_MESSAGE } from '../data/chatLimits';
 import {
   IoBriefcaseOutline,
@@ -10,27 +9,11 @@ import {
   IoMailOutline,
 } from 'react-icons/io5';
 
-// Styling for the markdown Gemini returns (bold, links, lists, code). Defined at
-// module scope so it isn't recreated on every render. No prose plugin is installed,
-// so each element is styled here to match the chat bubble theme.
-const mdComponents = {
-  strong: (p) => <strong className="font-semibold text-white" {...p} />,
-  a: (p) => (
-    <a
-      className="text-blue-400 underline underline-offset-2 hover:text-blue-300 break-words"
-      target="_blank"
-      rel="noopener noreferrer"
-      {...p}
-    />
-  ),
-  ul: (p) => <ul className="list-disc pl-5 space-y-1" {...p} />,
-  ol: (p) => <ol className="list-decimal pl-5 space-y-1" {...p} />,
-  code: (p) => <code className="rounded bg-black/40 px-1 py-0.5 text-[0.85em]" {...p} />,
-  // headings rarely appear; flatten to emphasized text so they fit the bubble
-  h1: (p) => <p className="font-semibold text-white" {...p} />,
-  h2: (p) => <p className="font-semibold text-white" {...p} />,
-  h3: (p) => <p className="font-semibold text-white" {...p} />,
-};
+// The markdown renderer is 42 KB of script, and only an answer needs it. It
+// loads with the first question, long before the answer is there. If that
+// fails, the answer is shown as plain text.
+const loadAnswer = () => import('./Answer').catch(() => ({ default: ({ text }) => <p>{text}</p> }));
+const Answer = dynamic(loadAnswer);
 
 // Clickable starter cards shown in the empty state. Short labels + icons reuse
 // sendMessage with the same question text as the bottom suggestion chips.
@@ -56,6 +39,7 @@ export default function PortfolioChatbot() {
 
   const sendMessage = async (text) => {
     if (!text.trim()) return;
+    loadAnswer();
 
     // The last few answers go along, so the assistant can follow up on them.
     const history = messages
@@ -173,9 +157,7 @@ export default function PortfolioChatbot() {
               >
                 {msg.role === 'bot' ? (
                   <div className="space-y-2">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
-                      {msg.text}
-                    </ReactMarkdown>
+                    <Answer text={msg.text} />
                   </div>
                 ) : (
                   msg.text
