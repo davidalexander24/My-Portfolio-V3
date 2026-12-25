@@ -7,7 +7,7 @@ export default function ProjectVideo({ name }) {
     const ref = useRef(null);
     const moving = useMotion();
 
-    // The video loads and plays only around the screen. Outside of it, it stops.
+    // The video loads and plays only on and just outside the screen, and stops beyond.
     useEffect(() => {
         const video = ref.current;
         if (!moving) {
@@ -22,7 +22,7 @@ export default function ProjectVideo({ name }) {
                 if (entry.isIntersecting) video.play().catch(() => {});
                 else video.pause();
             },
-            { rootMargin: '400px' }
+            { rootMargin: '200px' }
         );
         observer.observe(video);
         return () => observer.disconnect();
