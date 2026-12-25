@@ -5,6 +5,8 @@ import { contactEmail, education, experience, projects } from "./profile";
 type ProjectKey = keyof typeof projects;
 
 const roleDetails: Record<string, string> = {
+  "TikTok Shop by Tokopedia":
+    "His current role, on-site in Jakarta. It runs from 21 December 2026 to June 2027. Give only the title, the company, the place and the dates. If someone asks what he works on there, say that you can't share details and that they can ask David.",
   "PT Capella Multidana":
     "Fully remote, on the rebuild of a multifinance and leasing company's loan system. 17 of his pull requests were merged across three codebases: the NestJS and PostgreSQL backend, the React dashboard, and a new Next.js website for a coconut exporter linked to the company. He wrote 84 automated tests. Examples: the products API, a check that flags a loan application when the applicant's ID number differs from the one on the credit report, and a rule that stops purchase orders with a blank chassis or engine number. Five of his nine backend changes were on the company's staging environment when he left. Say staging, not live or in production, and say that the website was merged but not live yet at that point.",
   "DOPFMA Universitas Indonesia":

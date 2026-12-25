@@ -3,6 +3,12 @@
 
 export const experience = [
   {
+    title: "Software Engineer Intern - Frontend",
+    institution: "TikTok Shop by Tokopedia",
+    duration: "Dec 2026 - Present",
+    photo: "/img/TikTok.png",
+  },
+  {
     title: "Fullstack Developer Intern",
     institution: "PT Capella Multidana",
     duration: "Apr 2026 - Dec 2026",
