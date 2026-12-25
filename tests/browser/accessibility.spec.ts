@@ -58,7 +58,7 @@ test("a project is one short link, and the whole card opens it", async ({ page }
 test("the keyboard reaches everything, in the order of the page", async ({ page }) => {
   await page.goto("/");
   const names: string[] = [];
-  for (let i = 0; i < 23; i++) {
+  for (let i = 0; i < 22; i++) {
     await page.keyboard.press("Tab");
     names.push(await page.evaluate(() => {
       const element = document.activeElement!;
@@ -66,7 +66,7 @@ test("the keyboard reaches everything, in the order of the page", async ({ page 
     }));
   }
   expect(names).toEqual([
-    "GitHub", "LinkedIn", "Instagram", "Pause animations", "Experience", "Education", "Pause animations",
+    "GitHub", "LinkedIn", "Instagram", "Experience", "Education", "Pause animations",
     "Go Listings API", "ClariPet", "Prime Capital Ledger", "AI Workflow Automation Tool", "Rimula Agents",
     "Teknik Charity Run", "EXERTION 2025", "MicroDo", "AstroDrill",
     "Conversation", "Experience", "Projects", "Tech stack", "Contact", "Your question",

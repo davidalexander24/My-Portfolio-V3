@@ -27,11 +27,11 @@ test("the switch stops the videos and the background, and starts them again", as
   await expect.poll(() => playing(page)).toBeGreaterThan(0);
   await expect.poll(() => drawnInASecond(page)).toBeGreaterThan(5);
 
-  await page.getByRole("button", { name: "Pause animations" }).last().click();
+  await page.getByRole("button", { name: "Pause animations" }).click();
   await expect.poll(() => playing(page)).toBe(0);
   expect(await drawnInASecond(page)).toBe(0);
 
-  await page.getByRole("button", { name: "Play animations" }).last().click();
+  await page.getByRole("button", { name: "Play animations" }).click();
   await expect.poll(() => playing(page)).toBeGreaterThan(0);
   expect(await drawnInASecond(page)).toBeGreaterThan(5);
 });
@@ -48,7 +48,7 @@ test("with reduced motion nothing moves until the visitor asks for it", async ({
   await countDrawing(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Play animations" })).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Play animations" })).toBeVisible();
   await page.getByRole("article", { name: "ClariPet" }).scrollIntoViewIfNeeded();
   await page.waitForTimeout(1_000);
   expect(await playing(page)).toBe(0);
@@ -56,7 +56,7 @@ test("with reduced motion nothing moves until the visitor asks for it", async ({
   // The background is there, it only stands still.
   expect(await page.evaluate(() => (window as any).drawn)).toBeGreaterThan(0);
 
-  await page.getByRole("button", { name: "Play animations" }).last().click();
+  await page.getByRole("button", { name: "Play animations" }).click();
   await expect.poll(() => playing(page)).toBeGreaterThan(0);
 });
 

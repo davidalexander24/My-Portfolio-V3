@@ -3,7 +3,6 @@ import { IoLogoGithub } from "react-icons/io";
 import { AiOutlineLinkedin } from "react-icons/ai";
 import { FaInstagram } from "react-icons/fa";
 import DecryptedText from './DecryptedText';
-import MotionSwitch from './MotionSwitch';
 
 export default function Hero() {
   return (
@@ -27,7 +26,6 @@ export default function Hero() {
           <a aria-label="GitHub" className="hover:opacity-60 duration-300 ease-in-out" href="https://www.github.com/davidalexander24"><IoLogoGithub aria-hidden="true" /></a>
           <a aria-label="LinkedIn" className="text-[34px] sm:text-[44px] hover:opacity-60 duration-300 ease-in-out" href="https://www.linkedin.com/in/davidalexander24/"><AiOutlineLinkedin aria-hidden="true" /></a>
           <a aria-label="Instagram" className="hover:opacity-60 duration-300 ease-in-out" href="https://www.instagram.com/david.alexander24"><FaInstagram aria-hidden="true" /></a>
-          <MotionSwitch />
         </div>
       </div>
     </>
