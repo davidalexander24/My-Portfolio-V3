@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
+import { useMotion } from '../hooks/useMotion';
 
 const hexToRgb = hex => {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
@@ -102,6 +103,9 @@ void main(){
 
 const ctxMap = new WeakMap();
 
+// Together with the wait for the screen's next frame, this gives 30 to 36 a second.
+const FRAME_TIME = 26;
+
 const Grainient = ({
   timeSpeed = 0.25,
   colorBalance = 0.0,
@@ -128,17 +132,27 @@ const Grainient = ({
   className = ''
 }) => {
   const containerRef = useRef(null);
+  const updateRef = useRef(null);
+  const moving = useMotion();
+  const movingRef = useRef(moving);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const renderer = new Renderer({
-      webgl: 2,
-      alpha: true,
-      antialias: false,
-      dpr: Math.min(window.devicePixelRatio || 1, 2)
-    });
+    // Without WebGL (a remote desktop, a blocked graphics card) ogl throws, and an
+    // error in an effect takes the whole page down. The page is fine without this.
+    let renderer;
+    try {
+      renderer = new Renderer({
+        webgl: 2,
+        alpha: true,
+        antialias: false,
+        dpr: Math.min(window.devicePixelRatio || 1, 2)
+      });
+    } catch {
+      return;
+    }
 
     const gl = renderer.gl;
     const canvas = gl.canvas;
@@ -197,36 +211,44 @@ const Grainient = ({
     setSize();
 
     let raf = 0;
+    let timer = 0;
     let isVisible = true;
     let isPageVisible = !document.hidden;
-    const t0 = performance.now();
+    let time = 0;
+    let drawnAt = 0;
 
+    // Every drawn frame costs the main thread about 2 ms on a laptop, so on a slow
+    // phone 60 of them take half of it. The colours move slowly: 30 look the same.
     const loop = t => {
-      program.uniforms.iTime.value = (t - t0) * 0.001;
+      if (drawnAt) time += (t - drawnAt) * 0.001;
+      drawnAt = t;
+      program.uniforms.iTime.value = time;
       renderer.render({ scene: mesh });
-      raf = requestAnimationFrame(loop);
+      timer = setTimeout(() => { raf = requestAnimationFrame(loop); }, FRAME_TIME);
     };
 
-    const tryStart = () => {
-      if (isVisible && isPageVisible && raf === 0) raf = requestAnimationFrame(loop);
-    };
     const tryStop = () => {
-      if (raf !== 0) { cancelAnimationFrame(raf); raf = 0; }
+      cancelAnimationFrame(raf);
+      clearTimeout(timer);
+      drawnAt = 0;
     };
+    const update = () => {
+      tryStop();
+      if (movingRef.current && isVisible && isPageVisible) raf = requestAnimationFrame(loop);
+    };
+    updateRef.current = update;
 
     const io = new IntersectionObserver(
-      ([entry]) => { isVisible = entry.isIntersecting; isVisible ? tryStart() : tryStop(); },
+      ([entry]) => { isVisible = entry.isIntersecting; update(); },
       { threshold: 0 }
     );
     io.observe(container);
 
     const onVisibility = () => {
       isPageVisible = !document.hidden;
-      isPageVisible ? tryStart() : tryStop();
+      update();
     };
     document.addEventListener('visibilitychange', onVisibility);
-
-    tryStart();
 
     return () => {
       tryStop();
@@ -273,6 +295,11 @@ const Grainient = ({
     grainAmount, grainScale, grainAnimated, contrast, gamma, saturation,
     centerX, centerY, zoom, color1, color2, color3
   ]);
+
+  useEffect(() => {
+    movingRef.current = moving;
+    updateRef.current?.();
+  }, [moving]);
 
   return (
     <div

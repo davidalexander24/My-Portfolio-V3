@@ -7,7 +7,7 @@ const Grainient = dynamic(() => import('./Grainient'), { ssr: false });
 
 export default function Background() {
   return (
-    <div className="fixed inset-0 z-0 opacity-50 grainient-bg">
+    <div aria-hidden="true" className="fixed inset-0 z-0 opacity-50 grainient-bg">
       <Grainient
         color1="#3e3e3e"
         color2="#0a0a0a"
