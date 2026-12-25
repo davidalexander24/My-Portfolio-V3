@@ -128,21 +128,21 @@ html {
 }
 
 .inter-extrabold {
-  font-family: "Inter", serif;
+  font-family: "Inter", "Inter Fallback", sans-serif;
   font-optical-sizing: auto;
   font-weight: 900;
   font-style: normal;
 }
 
 .inter-bold {
-  font-family: "Inter", serif;
+  font-family: "Inter", "Inter Fallback", sans-serif;
   font-optical-sizing: auto;
   font-weight: 600;
   font-style: normal;
 }
 
 .inter {
-  font-family: "Inter", serif;
+  font-family: "Inter", "Inter Fallback", sans-serif;
   font-optical-sizing: auto;
   font-weight: 500;
   font-style: normal;
@@ -176,6 +176,13 @@ html {
     rgba(255, 255, 255, 0.3),
     transparent 90%
   );
+}
+
+/* The curve is a spring (stiffness 300, damping 33) written out as points. */
+.tab-pill {
+  width: calc(50% - 4px);
+  transition: translate 0.5s ease-out;
+  transition-timing-function: linear(0, 0.104, 0.301, 0.496, 0.656, 0.774, 0.857, 0.912, 0.947, 0.969, 0.982, 0.99, 0.995, 0.997, 0.999, 1);
 }
 
 .portfolio-scrollbar {

@@ -1,5 +1,3 @@
-"use client";
-
 import { IoLocationOutline } from "react-icons/io5";
 import { IoLogoGithub } from "react-icons/io";
 import { AiOutlineLinkedin } from "react-icons/ai";
@@ -11,38 +9,17 @@ export default function Hero() {
     <>
       <div className="inter-bold text-3xl sm:text-5xl">
         <h1 className="mr-2">
-          <DecryptedText
-            text="David Alexander,"
-            animateOn="view"
-            speed={40}
-            maxIterations={1}
-            revealDirection="start"
-          />
+          <DecryptedText text="David Alexander," />
         </h1>
         <h1 className="pt-1 md:pt-3">
-          <DecryptedText
-            text="Software Engineer."
-            animateOn="view"
-            speed={40}
-            maxIterations={1}
-            revealDirection="start"
-            splitAt={9}
-            splitClassName="grays2"
-            style={{ whiteSpace: 'nowrap' }}
-          />
+          <DecryptedText text="Software Engineer." splitAt={9} splitClassName="grays2" />
         </h1>
       </div>
       <div className="text-base -mt-2 md:-mt-0 sm:text-xl inter flex flex-col grays2">
         <div className="flex flex-row items-center gap-1">
           <h1><IoLocationOutline /></h1>
           <h1>
-            <DecryptedText
-              text="Jakarta, Indonesia"
-              animateOn="view"
-              speed={40}
-              maxIterations={1}
-              revealDirection="start"
-            />
+            <DecryptedText text="Jakarta, Indonesia" />
           </h1>
         </div>
         <div className="flex flex-row text-3xl sm:text-[40px] pt-2 sm:pt-3 gap-2 items-center">
