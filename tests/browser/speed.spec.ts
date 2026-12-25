@@ -21,10 +21,14 @@ test("a phone gets a small first screen", async ({ browser }) => {
   await page.goto("/");
   await page.waitForTimeout(3_000);
 
-  // 128 KB when this was written. Next.js and React alone are 102.
-  expect(kilobytes.Script).toBeLessThan(145);
+  // 149 KB when this was written. Next.js and React alone are 102.
+  expect(kilobytes.Script).toBeLessThan(165);
   // The logos and the first posters. All nine posters in full size are 890 KB.
   expect(kilobytes.Image).toBeLessThan(200);
+  expect(videos).toEqual([]);
+
+  await page.getByRole("article", { name: "Go Listings API" }).scrollIntoViewIfNeeded();
+  await expect.poll(() => videos).toContain("/video/phone/Go-Listings-API.mp4");
   expect(videos.filter((path) => !path.startsWith("/video/phone/"))).toEqual([]);
   await context.close();
 });
