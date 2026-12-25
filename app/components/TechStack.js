@@ -1,3 +1,6 @@
+"use client";
+// A client component for the same reason as Projects.js.
+
 import { FaReact } from "react-icons/fa";
 import { TbBrandNextjs } from "react-icons/tb";
 

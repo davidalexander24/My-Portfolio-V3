@@ -1,3 +1,7 @@
+"use client";
+// A client component on purpose: a server component sends its result twice, as HTML
+// and as data for React. For these icons that was 30 KB before the first paint.
+
 import { FaReact, FaNodeJs, FaJava } from "react-icons/fa";
 import { RiSupabaseLine } from "react-icons/ri";
 import { TbBrandNextjs, TbSparkles } from "react-icons/tb";
