@@ -24,7 +24,7 @@ if (!pairsPath) {
 }
 
 // An animated background and a text effect: code, no text of their own.
-const SKIPPED_FILES = new Set(["Grainient.js", "DecryptedText.js", "useLazyVideo.js"]);
+const SKIPPED_FILES = new Set(["Grainient.js", "DecryptedText.js"]);
 const TEXT_ATTRIBUTES = new Set(["alt", "aria-label", "label", "placeholder", "text", "title"]);
 const NOT_TEXT_PROPERTIES = new Set(["className", "photo", "Retry-After", "weight"]);
 
