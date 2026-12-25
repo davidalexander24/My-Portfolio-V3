@@ -170,6 +170,14 @@ html {
   opacity: 1;
 }
 
+.chip-glow {
+  background: radial-gradient(
+    circle at var(--x, 0px) var(--y, 0px),
+    rgba(255, 255, 255, 0.3),
+    transparent 90%
+  );
+}
+
 .portfolio-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: rgba(107, 114, 128, 0.78) transparent;

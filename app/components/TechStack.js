@@ -1,36 +1,23 @@
-"use client";
-
 import { FaReact } from "react-icons/fa";
 import { TbBrandNextjs } from "react-icons/tb";
 
 import { FaGitAlt } from "react-icons/fa";
 import { SiGo, SiPostgresql, SiDocker, SiNodedotjs, SiNestjs, SiRedis } from "react-icons/si";
-import { useMouseMove } from '../hooks/useMouseMove';
+import MouseGlow from './MouseGlow';
 import { BiLogoTypescript } from "react-icons/bi";
 
 
 function TechStackItem({ icon, name, iconScaleClass = "" }) {
-  const { position, handleMouseMove, style } = useMouseMove();
-
   return (
-    <div
-      className="text-3xl sm:text-4xl flex items-center gap-2 grays3bg py-1.5 sm:py-2 px-2.5 sm:px-3 lg:px-4 rounded-md relative overflow-hidden group"
-      onMouseMove={handleMouseMove}
-      style={style}
-    >
+    <MouseGlow className="text-3xl sm:text-4xl flex items-center gap-2 grays3bg py-1.5 sm:py-2 px-2.5 sm:px-3 lg:px-4 rounded-md relative overflow-hidden group">
       <span className={`flex items-center ${iconScaleClass}`}>
         {icon}
       </span>
       <div className="text-xs sm:text-sm inter z-10 relative">
         {name}
       </div>
-      <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-50 transition-opacity duration-300 pointer-events-none"
-        style={{
-          background: `radial-gradient(circle at ${position.x}px ${position.y}px, rgba(255,255,255,0.3), transparent 90%)`
-        }}
-      />
-    </div>
+      <div className="chip-glow absolute inset-0 opacity-0 group-hover:opacity-50 transition-opacity duration-300 pointer-events-none" />
+    </MouseGlow>
   );
 }
 
