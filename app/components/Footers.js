@@ -4,7 +4,7 @@ import { contactEmail } from '../data/profile';
 
 function Footers() {
   return (
-    <footer className='w-full flex justify-center'>
+    <footer className='w-full flex justify-center relative z-10'>
       <div className="w-full max-w-[800px] grays3bg py-4 sm:py-6 px-4 sm:px-8 inter flex flex-col sm:flex-row sm:justify-between gap-3 sm:gap-0 items-start sm:items-center grays2 text-[11px] sm:text-xs">
         <div>
           <p>

@@ -74,6 +74,13 @@ test("the keyboard reaches everything, in the order of the page", async ({ page 
   ]);
 });
 
+// axe can't see this: the background used to lie over the footer, so its text was
+// too dark and the mail address took no clicks. "trial" checks that nothing is on top.
+test("the mail address can be clicked", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "davidalexander2411@gmail.com" }).click({ trial: true });
+});
+
 test("asking the assistant keeps the keyboard in the conversation", async ({ page }) => {
   await fakeAssistant(page);
   await page.goto("/");
