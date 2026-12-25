@@ -5,10 +5,12 @@
 //
 // With two builds it measures them in turns. One after the other is not fair: a
 // laptop that is busy for a minute moved the LCP by 300 ms. RUNS and PARTS
-// (load, use, scroll) can be set in the environment.
+// (load, use, scroll, idle) can be set in the environment.
 //
 // It drives the installed Chrome, because the Chromium that Playwright downloads
-// can't decode the MP4 videos. Every number is the median of the runs.
+// can't decode the MP4 videos. Only "idle" uses that one (npx playwright install
+// chromium), because it always runs at 60 frames a second, like most screens. Every
+// number is the median of the runs.
 import { chromium } from "@playwright/test";
 
 const urls = process.argv.length > 2 ? process.argv.slice(2) : ["http://localhost:3000"];
@@ -69,13 +71,11 @@ async function open(browser, device, { cpu = 1, slowNetwork = false } = {}) {
 }
 
 async function phoneLoad(browser, url) {
-  const { context, page, kilobytes, busy } = await open(browser, PHONE, { cpu: 4, slowNetwork: true });
+  const { context, page, kilobytes } = await open(browser, PHONE, { cpu: 4, slowNetwork: true });
   await page.goto(url, { waitUntil: "commit" });
   await sleep(12_000);
   const seen = await page.evaluate(() => window.seen);
   const font = await page.evaluate(() => performance.getEntriesByType("resource").find(({ name }) => name.endsWith(".woff2")).responseEnd);
-  const before = await busy();
-  await sleep(4_000);
   const result = {
     "phone: LCP, ms": seen.lcp,
     "phone: text in its real font, ms": font,
@@ -84,7 +84,6 @@ async function phoneLoad(browser, url) {
     "phone: script, KB": kilobytes.Script,
     "phone: images, KB": kilobytes.Image,
     "phone: everything before scrolling, KB": kilobytes.all,
-    "phone: main thread busy when idle, %": (await busy() - before) / 40,
   };
   await context.close();
   return result;
@@ -138,8 +137,34 @@ async function phoneScroll(browser, url) {
   return { "phone: video after scrolling to the end, MB": kilobytes.Media / 1024, "phone: videos still playing at the end": playing };
 }
 
-const wanted = { load: phoneLoad, use: laptopUse, scroll: phoneScroll };
-const parts = (process.env.PARTS ?? "load,use,scroll").split(",");
+// What the page costs while nobody touches it. The processor is not slowed here:
+// Chrome's slowdown makes a 26 ms timer take about 90, on an empty page too, and
+// the background would be drawn 13 times a second instead of 30.
+async function idle(_, url) {
+  const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
+  const { page, busy } = await open(browser, PHONE);
+  await page.addInitScript(() => {
+    const draw = WebGL2RenderingContext.prototype.drawArrays;
+    window.drawn = 0;
+    WebGL2RenderingContext.prototype.drawArrays = function (...args) {
+      window.drawn += 1;
+      return draw.apply(this, args);
+    };
+  });
+  await page.goto(url, { waitUntil: "load" });
+  await sleep(4_000);
+  const [drawn, before] = [await page.evaluate(() => window.drawn), await busy()];
+  await sleep(4_000);
+  const result = {
+    "idle, 60 Hz screen: main thread busy, %": (await busy() - before) / 40,
+    "idle, 60 Hz screen: background drawn, times a second": (await page.evaluate(() => window.drawn) - drawn) / 4,
+  };
+  await browser.close();
+  return result;
+}
+
+const wanted = { load: phoneLoad, use: laptopUse, scroll: phoneScroll, idle };
+const parts = (process.env.PARTS ?? "load,use,scroll,idle").split(",");
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const table = {};
 for (let run = 0; run < runs; run++) {

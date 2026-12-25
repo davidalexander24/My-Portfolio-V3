@@ -217,8 +217,10 @@ const Grainient = ({
     let time = 0;
     let drawnAt = 0;
 
-    // Every drawn frame costs the main thread about 2 ms on a laptop, so on a slow
-    // phone 60 of them take half of it. The colours move slowly: 30 look the same.
+    // Every drawn frame costs the main thread about 1 ms on a laptop and 4 with the
+    // processor slowed four times. The colours move slowly: between two frames at 30 a
+    // second no pixel changes by more than 3 of 255. The wait has to be a timer, because
+    // asking for a frame and not drawing costs as much as drawing it.
     const loop = t => {
       if (drawnAt) time += (t - drawnAt) * 0.001;
       drawnAt = t;
